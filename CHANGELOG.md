@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.21.4](https://github.com/snakemake/snakemake-interface-software-deployment-plugins/compare/v0.21.3...v0.21.4) (2026-12-04)
+
+
+### Bug Fixes
+
+* ensure that test suite first deploys any within-environments (recursively) ([#77](https://github.com/snakemake/snakemake-interface-software-deployment-plugins/issues/77)) ([469bfeb](https://github.com/snakemake/snakemake-interface-software-deployment-plugins/commit/469bfeb34e9578fc6489918df06494dc2c864d48))
+
 ## [0.21.3](https://github.com/snakemake/snakemake-interface-software-deployment-plugins/compare/v0.21.2...v0.21.3) (2026-12-04)
 
 
