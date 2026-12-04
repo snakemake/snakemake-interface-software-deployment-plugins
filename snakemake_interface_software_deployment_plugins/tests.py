@@ -254,6 +254,9 @@ class TestSoftwareDeploymentBase(ABC):
         if not env.is_deployable():
             pytest.skip("Environment is not deployable.")
 
+        if env.within is not None and env.within.is_deployable():
+            self._deploy(env.within, tmp_path)
+
         if env.is_pinnable():
             asyncio.run(env.pin())
         if env.is_cacheable():
