@@ -402,7 +402,13 @@ class CacheableEnvBase(EnvBase, ABC):
         cache_path = self.get_cache_asset_path(asset)
         try:
             await self.cache_asset(asset, tmp_cache_path)
-            os.replace(tmp_cache_path, cache_path)
+            try:
+                os.replace(tmp_cache_path, cache_path)
+            except FileExistsError:
+                try:
+                    tmp_cache_path.unlink()
+                except Exception:
+                    pass
         except Exception as e:
             if tmp_cache_path.exists():
                 try:
