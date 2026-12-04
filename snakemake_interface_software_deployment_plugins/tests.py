@@ -96,6 +96,7 @@ class TestSoftwareDeploymentBase(ABC):
         if env.is_deployable():
             pytest.skip("Environment is deployable, using test_deploy instead.")
 
+        self._deploy_within(env, tmp_path)
         cmd = self.get_test_cmd()
         decorated_cmd = env.managed_decorate_shellcmd(cmd)
         assert cmd != decorated_cmd
@@ -118,6 +119,7 @@ class TestSoftwareDeploymentBase(ABC):
 
         assert isinstance(env, CacheableEnvBase)
 
+        self._deploy_within(env, tmp_path)
         asyncio.run(self._cache_assets(env))
 
         assert any(env.cache_path.iterdir())
@@ -129,6 +131,7 @@ class TestSoftwareDeploymentBase(ABC):
 
         assert isinstance(env, PinnableEnvBase)
 
+        self._deploy_within(env, tmp_path)
         asyncio.run(env.pin())
         assert env.pinfile.exists()
         print("Pinfile content:", env.pinfile.read_text(), sep="\n")
@@ -250,14 +253,18 @@ class TestSoftwareDeploymentBase(ABC):
             within=within,
         )
 
+    def _deploy_within(self, env: EnvBase, tmp_path):
+        if env.within is not None and env.within.is_deployable():
+            self._deploy(env.within, tmp_path)
+
     def _deploy(self, env: EnvBase, tmp_path):
         if not env.is_deployable():
             pytest.skip("Environment is not deployable.")
 
-        if env.within is not None and env.within.is_deployable():
-            self._deploy(env.within, tmp_path)
+        self._deploy_within(env, tmp_path)
 
         if env.is_pinnable():
+            assert isinstance(env, PinnableEnvBase)
             asyncio.run(env.pin())
         if env.is_cacheable():
             asyncio.run(self._cache_assets(env))

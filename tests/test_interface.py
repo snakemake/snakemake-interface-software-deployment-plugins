@@ -139,8 +139,30 @@ class Deployable(interface.DeployableEnvBase):
         return ()
 
 
-class DeploymentHarness:
-    _deploy = TestSoftwareDeploymentBase._deploy
+class DeploymentHarness(TestSoftwareDeploymentBase):
+    def __init__(self, env: interface.EnvBase):
+        self.env = env
+
+    def _get_env(self, tmp_path):
+        return self.env
+
+    def get_env_spec(self):
+        raise NotImplementedError
+
+    def get_env_cls(self):
+        raise NotImplementedError
+
+    def get_settings(self):
+        raise NotImplementedError
+
+    def get_settings_cls(self):
+        raise NotImplementedError
+
+    def get_contained_executable(self):
+        raise NotImplementedError
+
+    def get_test_cmd(self):
+        return "true"
 
 
 def test_deploy_deploys_within_environment_first(tmp_path):
@@ -148,6 +170,63 @@ def test_deploy_deploys_within_environment_first(tmp_path):
     within = Deployable("within", deployment_order, tmp_path)
     env = Deployable("env", deployment_order, tmp_path, within=within)
 
-    DeploymentHarness()._deploy(env, tmp_path)
+    DeploymentHarness(env)._deploy(env, tmp_path)
 
     assert deployment_order == ["within", "env"]
+
+
+class CacheablePinnableDeployable(
+    Deployable, interface.CacheableEnvBase, interface.PinnableEnvBase
+):
+    async def get_cache_assets(self):
+        assert isinstance(self.within, Deployable)
+        assert self.within.deployment_path.exists()
+        return ["asset"]
+
+    async def cache_asset(self, asset, to_path):
+        to_path.write_text("asset")
+
+    @classmethod
+    def pinfile_extension(cls):
+        return ".pin"
+
+    async def pin(self):
+        assert isinstance(self.within, Deployable)
+        assert self.within.deployment_path.exists()
+        self.pinfile.write_text("pin")
+
+
+@pytest.mark.parametrize("test_method", ["test_cache", "test_pin"])
+def test_standalone_cache_and_pin_deploy_within_first(tmp_path, test_method):
+    deployment_order = []
+    within = Deployable("within", deployment_order, tmp_path)
+    env = CacheablePinnableDeployable("env", deployment_order, tmp_path, within=within)
+    env.cache_path.mkdir()
+    env._pinfile_prefix.mkdir()
+
+    getattr(DeploymentHarness(env), test_method)(tmp_path)
+
+    assert deployment_order == ["within"]
+
+
+class ExistingEnv(Deployable):
+    def is_deployable(self):
+        return False
+
+    def decorate_shellcmd(self, cmd):
+        return f"({cmd})"
+
+    def run_cmd(self, cmd, **kwargs):
+        assert isinstance(self.within, Deployable)
+        assert self.within.deployment_path.exists()
+        return super().run_cmd(cmd, **kwargs)
+
+
+def test_shellcmd_deploys_within_first(tmp_path):
+    deployment_order = []
+    within = Deployable("within", deployment_order, tmp_path)
+    env = ExistingEnv("env", deployment_order, tmp_path, within=within)
+
+    DeploymentHarness(env).test_shellcmd(tmp_path)
+
+    assert deployment_order == ["within"]
