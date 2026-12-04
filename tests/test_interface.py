@@ -65,9 +65,7 @@ def _env(cache_path):
     return env
 
 
-def test_managed_cache_asset_ignores_replace_error_when_cached(
-    tmp_path, monkeypatch
-):
+def test_managed_cache_asset_ignores_replace_error_when_cached(tmp_path, monkeypatch):
     cache_path = tmp_path / "asset"
     cache_path.write_text("cached")
 
