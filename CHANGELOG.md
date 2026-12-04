@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.21.5](https://github.com/snakemake/snakemake-interface-software-deployment-plugins/compare/v0.21.4...v0.21.5) (2026-12-04)
+
+
+### Bug Fixes
+
+* ensure that test suite deploys within envs before cache and pin as well ([#79](https://github.com/snakemake/snakemake-interface-software-deployment-plugins/issues/79)) ([9c02bea](https://github.com/snakemake/snakemake-interface-software-deployment-plugins/commit/9c02beaec71a1fd114991feaa1408eb4ce6589a7))
+
 ## [0.21.4](https://github.com/snakemake/snakemake-interface-software-deployment-plugins/compare/v0.21.3...v0.21.4) (2026-12-04)
 
 
